@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import {
     Alert,
     Box,
+    Button,
     CircularProgress,
+    Snackbar,
     Paper,
     Table,
     TableBody,
@@ -23,6 +26,12 @@ const UserPageLists = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(50);
     const [totalRecords, setTotalRecords] = useState(0);
+
+    // The add/edit page navigates back here with { message } after a successful save.
+    const location = useLocation();
+    const navigate = useNavigate();
+    const successMessage = location.state?.message;
+    const closeSuccessMessage = () => navigate(location.pathname, { replace: true, state: null });
 
     const accessToken = useSelector((state) => state.auth.accessToken);
     const userType = useSelector((state) => state.auth.userType);
@@ -112,6 +121,21 @@ const UserPageLists = () => {
 
     return (
         <Box sx={{ p: 3 }}>
+            <Snackbar
+                open={Boolean(successMessage)}
+                autoHideDuration={4000}
+                onClose={closeSuccessMessage}
+                anchorOrigin={{ vertical: "top", horizontal: "center" }}
+            >
+                <Alert severity="success" onClose={closeSuccessMessage} variant="filled">
+                    {successMessage}
+                </Alert>
+            </Snackbar>
+            <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
+                <Button component={RouterLink} to="/dashboard/users/new" variant="contained">
+                    Add User
+                </Button>
+            </Box>
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
                     {error}
@@ -147,6 +171,7 @@ const UserPageLists = () => {
                                 <TableCell>Middle Name</TableCell>
                                 <TableCell>Last Name</TableCell>
                                 <TableCell>Email</TableCell>
+                                <TableCell align="right">Actions</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -159,6 +184,15 @@ const UserPageLists = () => {
                                     <TableCell>{user.MiddleName}</TableCell>
                                     <TableCell>{user.LastName}</TableCell>
                                     <TableCell>{user.email}</TableCell>
+                                    <TableCell align="right">
+                                        <Button
+                                            component={RouterLink}
+                                            to={`/dashboard/users/${user.id}/edit`}
+                                            size="small"
+                                        >
+                                            Edit
+                                        </Button>
+                                    </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>

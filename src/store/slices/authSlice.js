@@ -11,9 +11,9 @@ function loadPersistedAuth() {
   }
 }
 
-function persistAuth({ accessToken, userType, parentType }) {
+function persistAuth({ accessToken, userType, parentType, bkmsId }) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ accessToken, userType, parentType }))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ accessToken, userType, parentType, bkmsId }))
   } catch {
     // ignore storage errors (e.g. private browsing, quota exceeded)
   }
@@ -35,6 +35,7 @@ const authSlice = createSlice({
     accessToken: persisted?.accessToken ?? null,
     userType: persisted?.userType ?? null,
     parentType: persisted?.parentType ?? null,
+    bkmsId: persisted?.bkmsId ?? null, // logged-in user's id; the user APIs require it
     loginStatus: 'idle',
     loginError: null,
   },
@@ -48,6 +49,7 @@ const authSlice = createSlice({
       state.accessToken = action.payload.accessToken
       state.userType = action.payload.userType
       state.parentType = action.payload.parentType
+      state.bkmsId = action.payload.bkmsId ?? null
       state.loginError = null
       persistAuth(action.payload)
     },
@@ -59,6 +61,7 @@ const authSlice = createSlice({
       state.accessToken = null
       state.userType = null
       state.parentType = null
+      state.bkmsId = null
       state.loginStatus = 'idle'
       state.loginError = null
       clearPersistedAuth()

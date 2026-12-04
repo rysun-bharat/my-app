@@ -82,8 +82,9 @@ export default function LoginPage() {
 
       const userType = data?.login_user_type ?? data?.data?.login_user_type ?? null
       const parentType = data?.login_parent_type ?? data?.data?.login_parent_type ?? null
+      const bkmsId = String(data?.bkms_id ?? data?.data?.bkms_id ?? values.userId)
 
-      dispatch(loginSuccess({ accessToken, userType, parentType }))
+      dispatch(loginSuccess({ accessToken, userType, parentType, bkmsId }))
       navigate('/dashboard', { replace: true })
     } catch (error) {
       dispatch(loginFailure(error?.message || 'Network error'))
